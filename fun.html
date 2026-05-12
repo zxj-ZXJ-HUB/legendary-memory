@@ -1,0 +1,879 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>文昌公仔戏 - 趣味盲盒</title>
+    <link rel="stylesheet" href="css/craft.css">
+    <style>
+        /* 允许页面滚动 */
+        html, body {
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            height: auto !important;
+            min-height: 100vh;
+        }
+        
+        /* 沉浸式背景效果 */
+        .fun-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: 
+                radial-gradient(ellipse at 50% 30%, rgba(45, 36, 24, 0.9) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(139, 115, 85, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(201, 168, 108, 0.15) 0%, transparent 40%),
+                linear-gradient(180deg, #1a1410 0%, #0d0a08 50%, #050303 100%);
+        }
+
+        /* 动态光晕效果 */
+        .glow-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.4;
+            animation: floatGlow 8s ease-in-out infinite;
+        }
+
+        .glow-orb:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(201, 168, 108, 0.4) 0%, transparent 70%);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .glow-orb:nth-child(2) {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(139, 115, 85, 0.3) 0%, transparent 70%);
+            top: 60%;
+            right: 5%;
+            animation-delay: -3s;
+        }
+
+        .glow-orb:nth-child(3) {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(212, 165, 116, 0.25) 0%, transparent 70%);
+            bottom: 20%;
+            left: 30%;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatGlow {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+            25% { transform: translate(20px, -30px) scale(1.1); opacity: 0.5; }
+            50% { transform: translate(-10px, 20px) scale(0.95); opacity: 0.35; }
+            75% { transform: translate(15px, 10px) scale(1.05); opacity: 0.45; }
+        }
+
+        /* 星尘粒子效果 */
+        .particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* 网格光线装饰 */
+        .grid-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            background: 
+                linear-gradient(90deg, rgba(201, 168, 108, 0.03) 1px, transparent 1px),
+                linear-gradient(rgba(201, 168, 108, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, transparent 70%);
+            -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, transparent 70%);
+        }
+
+        /* 底部光带 */
+        .bottom-glow {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            z-index: 3;
+            pointer-events: none;
+            background: linear-gradient(to top, rgba(201, 168, 108, 0.08) 0%, transparent 100%);
+        }
+
+        /* 主内容区 */
+        .fun-container {
+            position: relative;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 80px 20px 100px;
+        }
+
+        /* 页面标题 */
+        .page-title-box {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title-box h1 {
+            color: #c9a86c;
+            font-size: 28px;
+            letter-spacing: 8px;
+            margin-bottom: 10px;
+        }
+
+        .page-title-box p {
+            color: rgba(201, 168, 108, 0.7);
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        /* 盲盒区域 */
+        .blind-box-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .blind-box-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .blind-box {
+            width: 130px;
+            height: 160px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(61, 52, 40, 0.6) 0%, rgba(42, 36, 24, 0.6) 100%);
+            border: 2px solid rgba(201, 168, 108, 0.3);
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4),
+                        inset 0 0 15px rgba(201, 168, 108, 0.05);
+            padding: 10px;
+        }
+
+        @media (max-width: 400px) {
+            .blind-box {
+                width: 110px;
+                height: 140px;
+            }
+        }
+
+        .blind-box:hover {
+            transform: translateY(-10px);
+            border-color: rgba(201, 168, 108, 0.5);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5),
+                        inset 0 0 20px rgba(201, 168, 108, 0.1);
+        }
+
+        .blind-box:active {
+            transform: translateY(-5px) scale(0.97);
+        }
+
+        .blind-box img {
+            width: 90%;
+            height: auto;
+            max-height: 140px;
+            object-fit: contain;
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        /* 提示文字 */
+        .hint-text {
+            color: rgba(201, 168, 108, 0.6);
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* 收藏区域 */
+        .collection-area {
+            margin-top: 50px;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .collection-title {
+            color: #c9a86c;
+            font-size: 16px;
+            letter-spacing: 4px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 1px solid rgba(201, 168, 108, 0.2);
+        }
+
+        .collection-slot {
+            aspect-ratio: 1;
+            background: rgba(201, 168, 108, 0.08);
+            border-radius: 10px;
+            border: 1px dashed rgba(201, 168, 108, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .collection-slot.filled {
+            background: rgba(201, 168, 108, 0.15);
+            border: 1px solid rgba(201, 168, 108, 0.4);
+        }
+
+        .collection-slot img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+            animation: popIn 0.4s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 返回按钮 */
+        .back-btn-container {
+            position: fixed;
+            top: 70px;
+            right: 15px;
+            z-index: 60;
+        }
+
+        .back-btn-container a {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(201, 168, 108, 0.3);
+            border-radius: 25px;
+            color: #c9a86c;
+            font-size: 13px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .back-btn-container a:hover {
+            background: rgba(201, 168, 108, 0.15);
+            border-color: #c9a86c;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(201, 168, 108, 0.2);
+        }
+
+        /* 盲盒遮罩层 */
+        .box-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 300;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            cursor: pointer;
+        }
+
+        .box-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .box-overlay-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: default;
+            padding: 20px;
+        }
+
+        .overlay-box-stage {
+            width: 220px;
+            height: 260px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .overlay-box-stage img {
+            width: 100%;
+            height: auto;
+            max-height: 240px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6));
+        }
+
+        /* 抖动动画 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            10% { transform: translateX(-18px) rotate(-6deg); }
+            20% { transform: translateX(18px) rotate(6deg); }
+            30% { transform: translateX(-18px) rotate(-6deg); }
+            40% { transform: translateX(18px) rotate(6deg); }
+            50% { transform: translateX(-12px) rotate(-4deg); }
+            60% { transform: translateX(12px) rotate(4deg); }
+            70% { transform: translateX(-8px) rotate(-3deg); }
+            80% { transform: translateX(8px) rotate(3deg); }
+            90% { transform: translateX(-4px) rotate(-1deg); }
+        }
+
+        .shake-animation {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        /* 打开盒子时的缩放动画 */
+        @keyframes boxOpenPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .box-open-pop {
+            animation: boxOpenPop 0.4s ease-out;
+        }
+
+        /* 贴纸浮现动画 */
+        @keyframes stickerReveal {
+            0% { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+            60% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .sticker-reveal {
+            animation: stickerReveal 0.5s ease-out;
+        }
+
+        .overlay-hint {
+            color: rgba(201, 168, 108, 0.9);
+            font-size: 15px;
+            letter-spacing: 2px;
+            margin-top: 25px;
+            text-align: center;
+            min-height: 22px;
+        }
+
+        /* 完成按钮 */
+        .finish-btn-container {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .finish-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, rgba(201, 168, 108, 0.2) 0%, rgba(139, 115, 85, 0.3) 100%);
+            border: 1px solid rgba(201, 168, 108, 0.5);
+            border-radius: 30px;
+            color: #c9a86c;
+            font-size: 16px;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Noto Serif SC', 'Microsoft YaHei', serif;
+        }
+
+        .finish-btn:hover {
+            background: linear-gradient(135deg, rgba(201, 168, 108, 0.3) 0%, rgba(139, 115, 85, 0.4) 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(201, 168, 108, 0.2);
+        }
+
+        /* 结束页面遮罩 */
+        .end-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 200;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .end-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .end-container {
+            text-align: center;
+            padding: 50px 30px;
+            max-width: 350px;
+            width: 90%;
+        }
+
+        .end-title {
+            color: #c9a86c;
+            font-size: 32px;
+            letter-spacing: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .end-subtitle {
+            color: rgba(201, 168, 108, 0.7);
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 50px;
+            line-height: 1.8;
+        }
+
+        .end-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .end-btn {
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 14px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Noto Serif SC', 'Microsoft YaHei', serif;
+            min-width: 120px;
+        }
+
+        .end-btn-primary {
+            background: linear-gradient(135deg, #c9a86c 0%, #8b7355 100%);
+            border: none;
+            color: #1a1410;
+        }
+
+        .end-btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(201, 168, 108, 0.3);
+        }
+
+        .end-btn-secondary {
+            background: transparent;
+            border: 1px solid rgba(201, 168, 108, 0.5);
+            color: #c9a86c;
+        }
+
+        .end-btn-secondary:hover {
+            background: rgba(201, 168, 108, 0.1);
+            border-color: #c9a86c;
+        }
+
+        /* 装饰线 */
+        .end-decoration {
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(201, 168, 108, 0.5), transparent);
+            margin: 0 auto 30px;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="fun-bg"></div>
+    
+    <div class="glow-effects">
+        <div class="glow-orb"></div>
+        <div class="glow-orb"></div>
+        <div class="glow-orb"></div>
+    </div>
+    
+    <div class="grid-lines"></div>
+    
+    <div class="bottom-glow"></div>
+    
+    <canvas class="particles-canvas" id="particlesCanvas"></canvas>
+
+    <div class="back-btn-container">
+        <a href="javascript:history.back()">&larr; 返回</a>
+    </div>
+
+    <div class="header">
+        <div class="back-btn" id="backBtn">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+                <path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+            </svg>
+        </div>
+        <h1 class="page-title">趣味盲盒</h1>
+        <div class="home-btn" id="homeBtn">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+                <path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="fun-container">
+        
+        <div class="page-title-box">
+            <h1>惊喜盲盒</h1>
+            <p>点击盲盒抽取神秘贴纸</p>
+        </div>
+
+        <div class="blind-box-area">
+            <div class="blind-box-row">
+                <div class="blind-box" data-box="1" onclick="openBlindBox(1)">
+                    <img src="images/关闭的粉色盒子.png" alt="关闭的粉色盒子">
+                </div>
+                <div class="blind-box" data-box="2" onclick="openBlindBox(2)">
+                    <img src="images/关闭的蓝色盒子.png" alt="关闭的蓝色盒子">
+                </div>
+                <div class="blind-box" data-box="3" onclick="openBlindBox(3)">
+                    <img src="images/关闭的绿色盒子.png" alt="关闭的绿色盒子">
+                </div>
+            </div>
+
+            <p class="hint-text">点击盒子开启惊喜，点击贴纸加入收藏~</p>
+        </div>
+
+        <div class="collection-area">
+            <h3 class="collection-title">我的收藏</h3>
+            <div class="collection-grid" id="collectionGrid">
+            </div>
+        </div>
+
+        <div class="finish-btn-container">
+            <button class="finish-btn" onclick="showEndPage()">完成体验</button>
+        </div>
+    </div>
+
+    <!-- 盲盒打开遮罩层 -->
+    <div class="box-overlay" id="boxOverlay" onclick="closeOverlay(event)">
+        <div class="box-overlay-content" onclick="event.stopPropagation()">
+            <div class="overlay-box-stage" id="overlayStage">
+                <img src="" alt="" id="overlayImage">
+            </div>
+            <p class="overlay-hint" id="overlayHint"></p>
+        </div>
+    </div>
+
+    <div class="end-overlay" id="endOverlay">
+        <div class="end-container">
+            <div class="end-decoration"></div>
+            <h2 class="end-title">探索结束</h2>
+            <p class="end-subtitle">
+                感谢您的体验<br>
+                文昌公仔戏期待与您再次相遇
+            </p>
+            <div class="end-buttons">
+                <button class="end-btn end-btn-primary" onclick="goHome()">回到首页</button>
+                <button class="end-btn end-btn-secondary" onclick="exitPage()">退出</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化粒子效果
+        (function() {
+            const canvas = document.getElementById('particlesCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            const particleCount = 50;
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            function createParticle() {
+                return {
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 0.5,
+                    speedX: (Math.random() - 0.5) * 0.3,
+                    speedY: (Math.random() - 0.5) * 0.3,
+                    opacity: Math.random() * 0.5 + 0.2,
+                    color: Math.random() > 0.5 ? '201, 168, 108' : '212, 165, 116'
+                };
+            }
+
+            function init() {
+                resize();
+                particles = [];
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(createParticle());
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach(p => {
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+
+                    if (p.x < 0) p.x = canvas.width;
+                    if (p.x > canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = canvas.height;
+                    if (p.y > canvas.height) p.y = 0;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${p.color}, ${p.opacity})`;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 2, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${p.color}, ${p.opacity * 0.3})`;
+                    ctx.fill();
+                });
+
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', resize);
+            init();
+            animate();
+        })();
+
+        // 盲盒数据
+        const boxData = {
+            1: { 
+                closed: 'images/关闭的粉色盒子.png', 
+                opened: 'images/惊喜盲盒1.png', 
+                sticker: 'images/贴纸1.png', 
+                name: '贴纸1' 
+            },
+            2: { 
+                closed: 'images/关闭的蓝色盒子.png', 
+                opened: 'images/惊喜盲盒2.png', 
+                sticker: 'images/贴纸2.png', 
+                name: '贴纸2' 
+            },
+            3: { 
+                closed: 'images/关闭的绿色盒子.png', 
+                opened: 'images/惊喜盲盒3.png', 
+                sticker: 'images/贴纸3.png', 
+                name: '贴纸3' 
+            }
+        };
+
+        // 收藏数据
+        let collection = [];
+        const maxCollection = 3;
+        let isAnimating = false;
+
+        // 初始化收藏格子
+        function initCollectionGrid() {
+            const grid = document.getElementById('collectionGrid');
+            grid.innerHTML = '';
+            for (let i = 0; i < maxCollection; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'collection-slot';
+                if (collection[i]) {
+                    slot.classList.add('filled');
+                    slot.innerHTML = `<img src="${collection[i].img}" alt="${collection[i].name}">`;
+                }
+                grid.appendChild(slot);
+            }
+        }
+
+        // 打开盲盒
+        async function openBlindBox(boxNum) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            const overlay = document.getElementById('boxOverlay');
+            const image = document.getElementById('overlayImage');
+            const hint = document.getElementById('overlayHint');
+            const stage = document.getElementById('overlayStage');
+
+            const data = boxData[boxNum];
+
+            // 显示遮罩层
+            overlay.style.display = 'flex';
+            setTimeout(() => overlay.classList.add('active'), 10);
+
+            // 阶段1：显示关闭的盒子
+            image.src = data.closed;
+            image.alt = '盲盒';
+            image.onclick = null;
+            hint.textContent = '';
+            stage.className = 'overlay-box-stage';
+
+            // 阶段2：抖动动画
+            await delay(300);
+            stage.classList.add('shake-animation');
+            
+            await delay(500);
+            stage.classList.remove('shake-animation');
+
+            // 阶段3：显示打开的盒子
+            image.src = data.opened;
+            image.alt = '打开的盲盒';
+            stage.classList.add('box-open-pop');
+
+            await delay(1500);
+            stage.classList.remove('box-open-pop');
+
+            // 阶段4：显示贴纸
+            image.src = data.sticker;
+            image.alt = data.name;
+            stage.classList.add('sticker-reveal');
+
+            // 检查是否已收藏
+            const alreadyCollected = collection.some(item => item.name === data.name);
+            if (alreadyCollected) {
+                hint.textContent = '已获得，点击空白处返回';
+            } else if (collection.length >= maxCollection) {
+                hint.textContent = '收藏栏已满，点击空白处返回';
+            } else {
+                hint.textContent = '点击贴纸收藏';
+                image.onclick = () => collectSticker(boxNum);
+            }
+
+            isAnimating = false;
+        }
+
+        // 收藏贴纸
+        function collectSticker(boxNum) {
+            const data = boxData[boxNum];
+            const exists = collection.some(item => item.name === data.name);
+            
+            if (!exists && collection.length < maxCollection) {
+                collection.push({
+                    name: data.name,
+                    img: data.sticker
+                });
+                initCollectionGrid();
+            }
+            
+            closeOverlayDirect();
+        }
+
+        // 关闭遮罩层（点击背景）
+        function closeOverlay(event) {
+            if (event.target.id === 'boxOverlay' && !isAnimating) {
+                closeOverlayDirect();
+            }
+        }
+
+        // 直接关闭遮罩层
+        function closeOverlayDirect() {
+            const overlay = document.getElementById('boxOverlay');
+            overlay.classList.remove('active');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                // 重置图片
+                const image = document.getElementById('overlayImage');
+                const hint = document.getElementById('overlayHint');
+                const stage = document.getElementById('overlayStage');
+                image.src = '';
+                image.alt = '';
+                image.onclick = null;
+                hint.textContent = '';
+                stage.className = 'overlay-box-stage';
+            }, 400);
+        }
+
+        // 延迟函数
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // 导航按钮
+        document.getElementById('backBtn').addEventListener('click', () => {
+            window.history.back();
+        });
+
+        document.getElementById('homeBtn').addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+
+        // 初始化
+        initCollectionGrid();
+
+        // 结束页面功能
+        function showEndPage() {
+            const overlay = document.getElementById('endOverlay');
+            overlay.style.display = 'flex';
+            setTimeout(() => {
+                overlay.classList.add('active');
+            }, 10);
+        }
+
+        function hideEndPage() {
+            const overlay = document.getElementById('endOverlay');
+            overlay.classList.remove('active');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 500);
+        }
+
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+
+        function exitPage() {
+            const container = document.querySelector('.end-container');
+            container.innerHTML = `
+                <div class="end-decoration"></div>
+                <h2 class="end-title">感谢体验</h2>
+                <p class="end-subtitle">
+                    您可以关闭此页面<br>
+                    或点击下方按钮返回首页
+                </p>
+                <div class="end-buttons">
+                    <button class="end-btn end-btn-primary" onclick="goHome()">回到首页</button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

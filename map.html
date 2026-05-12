@@ -1,0 +1,520 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>文昌公仔戏 - 探索地图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'SimHei', 'Hiragino Sans GB', sans-serif;
+            background: #1a1a1a;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .map-page {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .map-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(135deg, #2d2418 0%, #1a1410 50%, #0d0a08 100%);
+        }
+
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            width: 48px;
+            height: 48px;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 1px solid rgba(201, 168, 108, 0.3);
+        }
+
+        .back-btn svg {
+            width: 24px;
+            height: 24px;
+            color: #c9a86c;
+        }
+
+        .title-text h1 {
+            font-size: 22px;
+            color: #c9a86c;
+            font-weight: 600;
+            letter-spacing: 4px;
+        }
+
+        .decorative-nodes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .deco-node {
+            position: absolute;
+            cursor: grab;
+            pointer-events: auto;
+            touch-action: none;
+            animation: nodeFloat 4s ease-in-out infinite;
+            transition: transform 0.1s ease-out, box-shadow 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .deco-node.dragging {
+            cursor: grabbing;
+            animation: none;
+            z-index: 50;
+        }
+
+        .deco-node img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.4));
+            position: relative;
+            z-index: 0;
+            pointer-events: none;
+            border-radius: 50%;
+        }
+
+        @keyframes nodeFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(3deg); }
+        }
+
+        .deco-1 { width: 120px; height: 120px; top: 15%; left: 8%; animation-delay: 0s; }
+        .deco-2 { width: 110px; height: 110px; top: 18%; right: 10%; animation-delay: 0.5s; }
+        .deco-3 { width: 115px; height: 115px; bottom: 22%; left: 10%; animation-delay: 1s; }
+        .deco-4 { width: 105px; height: 105px; bottom: 18%; right: 8%; animation-delay: 1.5s; }
+
+        .bottom-actions {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0.6) 0%, transparent 100%);
+        }
+
+        .explore-btn {
+            width: 100%;
+            max-width: 300px;
+            padding: 18px 40px;
+            background: linear-gradient(135deg, #c9a86c 0%, #8b7355 100%);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            cursor: pointer;
+            box-shadow: 0 10px 40px rgba(201, 168, 108, 0.4);
+        }
+
+        .hint-text {
+            font-size: 13px;
+            color: rgba(201, 168, 108, 0.6);
+            letter-spacing: 2px;
+        }
+
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .popup-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .popup-container {
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            background: linear-gradient(135deg, #2d2418 0%, #1a1410 100%);
+            border: 1px solid rgba(201, 168, 108, 0.4);
+            border-radius: 20px;
+            overflow: hidden;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .popup-overlay.active .popup-container {
+            transform: scale(1);
+        }
+
+        .popup-header {
+            padding: 20px 25px;
+            background: linear-gradient(135deg, rgba(201, 168, 108, 0.15) 0%, rgba(139, 115, 85, 0.1) 100%);
+            border-bottom: 1px solid rgba(201, 168, 108, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .popup-title {
+            color: #c9a86c;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .popup-close {
+            width: 32px;
+            height: 32px;
+            background: rgba(201, 168, 108, 0.1);
+            border: 1px solid rgba(201, 168, 108, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #c9a86c;
+            font-size: 18px;
+        }
+
+        .popup-content {
+            padding: 25px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .popup-section {
+            margin-bottom: 20px;
+        }
+
+        .popup-section-title {
+            color: rgba(201, 168, 108, 0.8);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .popup-text {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 14px;
+            line-height: 1.8;
+            text-align: justify;
+        }
+
+        .popup-highlight {
+            color: #c9a86c;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="map-page">
+        <div class="map-bg"></div>
+
+        <div class="header">
+            <div class="title-text">
+                <h1>文昌公仔戏</h1>
+            </div>
+            <div class="back-btn" id="backBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </div>
+        </div>
+
+        <div class="decorative-nodes" id="decorativeNodes">
+            <div class="deco-node deco-1" data-id="1">
+                <img src="images/1(1).png" alt="">
+            </div>
+            <div class="deco-node deco-2" data-id="2">
+                <img src="images/10(1).png" alt="">
+            </div>
+            <div class="deco-node deco-3" data-id="3">
+                <img src="images/11(1).png" alt="">
+            </div>
+            <div class="deco-node deco-4" data-id="4">
+                <img src="images/12(1).png" alt="">
+            </div>
+        </div>
+
+        <div class="popup-overlay" id="popupA">
+            <div class="popup-container">
+                <div class="popup-header">
+                    <span class="popup-title">文昌公仔戏 · 地理位置</span>
+                    <div class="popup-close" onclick="closePopup('A')">×</div>
+                </div>
+                <div class="popup-content">
+                    <div class="popup-section">
+                        <div class="popup-section-title">📍 地理位置概述</div>
+                        <p class="popup-text">
+                            <span class="popup-highlight">文昌</span>位于海南省东北部，地处东经108°28′至111°03′，北纬19°20′至20°10′之间。东、南、北三面临海，海岸线长达278.5公里，是海南省海岸线最长的城市。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-actions">
+            <button class="explore-btn" id="exploreBtn">开始探索</button>
+            <p class="hint-text">点击进入详细介绍</p>
+        </div>
+    </div>
+
+    <script>
+        function openPopup(popupId) {
+            const popup = document.getElementById('popup' + popupId);
+            if (popup) {
+                popup.classList.add('active');
+            }
+        }
+
+        function closePopup(popupId) {
+            const popup = document.getElementById('popup' + popupId);
+            if (popup) {
+                popup.classList.remove('active');
+            }
+        }
+
+        document.querySelectorAll('.popup-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const backBtn = document.getElementById('backBtn');
+            const exploreBtn = document.getElementById('exploreBtn');
+            const bubbles = document.querySelectorAll('.deco-node');
+
+            const bubbleData = [];
+            const COLLISION_DAMPING = 0.6;
+            const COLLISION_RESPONSE = 0.4;
+
+            bubbles.forEach((bubble, index) => {
+                const rect = bubble.getBoundingClientRect();
+                bubbleData.push({
+                    element: bubble,
+                    x: rect.left,
+                    y: rect.top,
+                    width: rect.width,
+                    height: rect.height,
+                    vx: 0,
+                    vy: 0,
+                    isDragging: false
+                });
+
+                bubble.addEventListener('mousedown', (e) => startDrag(e, index));
+                bubble.addEventListener('touchstart', (e) => startDrag(e, index), { passive: false });
+            });
+
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag, { passive: false });
+            document.addEventListener('mouseup', endDrag);
+            document.addEventListener('touchend', endDrag);
+
+            let isDragging = false;
+            let currentBubbleIndex = -1;
+            let startX = 0;
+            let startY = 0;
+
+            function startDrag(e, index) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                isDragging = true;
+                currentBubbleIndex = index;
+                bubbleData[index].isDragging = true;
+                bubbleData[index].element.classList.add('dragging');
+
+                if (e.type === 'touchstart') {
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                } else {
+                    startX = e.clientX;
+                    startY = e.clientY;
+                }
+            }
+
+            function drag(e) {
+                if (!isDragging || currentBubbleIndex === -1) return;
+                e.preventDefault();
+
+                let currentX, currentY;
+                if (e.type === 'touchmove') {
+                    currentX = e.touches[0].clientX;
+                    currentY = e.touches[0].clientY;
+                } else {
+                    currentX = e.clientX;
+                    currentY = e.clientY;
+                }
+
+                const deltaX = currentX - startX;
+                const deltaY = currentY - startY;
+
+                const data = bubbleData[currentBubbleIndex];
+                let newX = data.x + deltaX;
+                let newY = data.y + deltaY;
+
+                const maxX = window.innerWidth - data.width;
+                const maxY = window.innerHeight - data.height;
+
+                newX = Math.max(0, Math.min(newX, maxX));
+                newY = Math.max(0, Math.min(newY, maxY));
+
+                data.vx = (newX - data.x) * 0.5;
+                data.vy = (newY - data.y) * 0.5;
+
+                data.x = newX;
+                data.y = newY;
+
+                updateBubblePosition(currentBubbleIndex);
+                checkCollisions(currentBubbleIndex);
+
+                startX = currentX;
+                startY = currentY;
+            }
+
+            function endDrag(e) {
+                if (currentBubbleIndex !== -1) {
+                    bubbleData[currentBubbleIndex].isDragging = false;
+                    bubbleData[currentBubbleIndex].element.classList.remove('dragging');
+                    
+                    const data = bubbleData[currentBubbleIndex];
+                    const moveDistance = Math.abs(data.vx) + Math.abs(data.vy);
+                    if (moveDistance < 2) {
+                        const popupId = ['A', 'B', 'C', 'D'][currentBubbleIndex];
+                        openPopup(popupId);
+                    }
+                }
+                isDragging = false;
+                currentBubbleIndex = -1;
+            }
+
+            function updateBubblePosition(index) {
+                const data = bubbleData[index];
+                data.element.style.left = data.x + 'px';
+                data.element.style.top = data.y + 'px';
+                data.element.style.right = 'auto';
+                data.element.style.bottom = 'auto';
+            }
+
+            function checkCollisions(movedIndex) {
+                const moved = bubbleData[movedIndex];
+                const movedCenterX = moved.x + moved.width / 2;
+                const movedCenterY = moved.y + moved.height / 2;
+                const movedRadius = Math.min(moved.width, moved.height) / 2;
+
+                bubbleData.forEach((other, index) => {
+                    if (index === movedIndex) return;
+
+                    const otherCenterX = other.x + other.width / 2;
+                    const otherCenterY = other.y + other.height / 2;
+                    const otherRadius = Math.min(other.width, other.height) / 2;
+
+                    const dx = otherCenterX - movedCenterX;
+                    const dy = otherCenterY - movedCenterY;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    const minDistance = movedRadius + otherRadius;
+
+                    if (distance < minDistance && distance > 0) {
+                        const overlap = minDistance - distance;
+                        const nx = dx / distance;
+                        const ny = dy / distance;
+
+                        const pushX = nx * overlap * COLLISION_RESPONSE;
+                        const pushY = ny * overlap * COLLISION_RESPONSE;
+
+                        if (!other.isDragging) {
+                            const maxX = window.innerWidth - other.width;
+                            const maxY = window.innerHeight - other.height;
+
+                            other.x = Math.max(0, Math.min(other.x + pushX, maxX));
+                            other.y = Math.max(0, Math.min(other.y + pushY, maxY));
+
+                            other.vx += pushX * COLLISION_DAMPING;
+                            other.vy += pushY * COLLISION_DAMPING;
+
+                            updateBubblePosition(index);
+                        }
+
+                        const movedMaxX = window.innerWidth - moved.width;
+                        const movedMaxY = window.innerHeight - moved.height;
+
+                        moved.x = Math.max(0, Math.min(moved.x - pushX * 0.5, movedMaxX));
+                        moved.y = Math.max(0, Math.min(moved.y - pushY * 0.5, movedMaxY));
+
+                        moved.vx = -pushX * COLLISION_DAMPING;
+                        moved.vy = -pushY * COLLISION_DAMPING;
+
+                        updateBubblePosition(movedIndex);
+                    }
+                });
+            }
+
+            backBtn.addEventListener('click', () => {
+                window.location.href = 'index.html';
+            });
+
+            exploreBtn.addEventListener('click', () => {
+                window.location.href = 'explore.html';
+            });
+        });
+    </script>
+</body>
+</html>

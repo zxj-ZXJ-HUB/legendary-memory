@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>文昌公仔戏 - 非遗工艺时间轴</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0d0a08;
+            font-family: 'Noto Serif SC', 'Microsoft YaHei', 'SimHei', serif;
+            color: #c9a86c;
+        }
+
+        /* 粒子背景画布 */
+        .particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 顶部导航 */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 200;
+            pointer-events: none;
+        }
+
+        .header > * { pointer-events: auto; }
+
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(201, 168, 108, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #c9a86c;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: rgba(201, 168, 108, 0.15);
+            transform: scale(1.1);
+        }
+
+        .nav-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .header-title {
+            font-size: 16px;
+            letter-spacing: 4px;
+            color: rgba(201, 168, 108, 0.8);
+        }
+
+        /* 幻灯片容器 */
+        .timeline-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+        }
+
+        .timeline-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .timeline-slide.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* 幻灯片切换动画 */
+        .timeline-slide.slide-out-left {
+            animation: slideOutLeft 0.6s ease forwards;
+        }
+
+        .timeline-slide.slide-in-right {
+            animation: slideInRight 0.6s ease forwards;
+        }
+
+        .timeline-slide.slide-out-right {
+            animation: slideOutRight 0.6s ease forwards;
+        }
+
+        .timeline-slide.slide-in-left {
+            animation: slideInLeft 0.6s ease forwards;
+        }
+
+        @keyframes slideOutLeft {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(-100%); opacity: 0; }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* 背景图 */
+        .slide-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 2s ease 1.5s;
+            transform: scale(1.05);
+        }
+
+        .timeline-slide.active .slide-bg.show {
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 2s ease, transform 8s ease;
+        }
+
+        /* 暗色遮罩 */
+        .slide-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 10, 8, 0.75);
+            transition: background 2s ease 1.5s;
+        }
+
+        .timeline-slide.active .slide-overlay.show {
+            background: rgba(13, 10, 8, 0.4);
+        }
+
+        /* 内容文字 */
+        .slide-content {
+            position: relative;
+            z-index: 20;
+            text-align: center;
+            padding: 20px;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .slide-era {
+            font-size: 14px;
+            letter-spacing: 6px;
+            color: rgba(201, 168, 108, 0.7);
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .timeline-slide.active .slide-era {
+            animation: fadeInUp 0.8s ease 0.3s forwards;
+        }
+
+        .slide-title {
+            font-size: 36px;
+            font-weight: 600;
+            letter-spacing: 10px;
+            margin-bottom: 30px;
+            text-shadow: 0 2px 20px rgba(201, 168, 108, 0.3);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .timeline-slide.active .slide-title {
+            animation: fadeInUp 1s ease 0.8s forwards;
+        }
+
+        .slide-desc {
+            font-size: 16px;
+            line-height: 2;
+            color: rgba(220, 210, 190, 0.85);
+            letter-spacing: 2px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .timeline-slide.active .slide-desc {
+            animation: fadeInUp 1s ease 1.4s forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 左右切换点击区域 */
+        .click-area {
+            position: absolute;
+            top: 60px;
+            bottom: 100px;
+            width: 30%;
+            z-index: 50;
+            cursor: pointer;
+        }
+
+        .click-area.prev { left: 0; }
+        .click-area.next { right: 0; }
+
+        /* 切换箭头提示 */
+        .nav-hint {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 30px;
+            color: rgba(201, 168, 108, 0.3);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .click-area:hover .nav-hint {
+            opacity: 1;
+        }
+
+        .nav-hint.prev-hint { left: 20px; }
+        .nav-hint.next-hint { right: 20px; }
+
+        /* 底部指示器 */
+        .slide-indicator {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 200;
+            align-items: center;
+        }
+
+        .indicator-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(201, 168, 108, 0.2);
+            border: 1px solid rgba(201, 168, 108, 0.3);
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .indicator-dot.active {
+            width: 24px;
+            border-radius: 4px;
+            background: #c9a86c;
+            border-color: #c9a86c;
+            box-shadow: 0 0 10px rgba(201, 168, 108, 0.5);
+        }
+
+        .indicator-dot.visited {
+            background: rgba(201, 168, 108, 0.5);
+            border-color: rgba(201, 168, 108, 0.6);
+        }
+
+        /* 底部提示文字 */
+        .slide-hint {
+            position: fixed;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: rgba(201, 168, 108, 0.4);
+            letter-spacing: 2px;
+            z-index: 200;
+            pointer-events: none;
+        }
+
+        /* 完成页面 */
+        .completion-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            background: rgba(13, 10, 8, 0.95);
+        }
+
+        .completion-page.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .completion-title {
+            font-size: 28px;
+            letter-spacing: 8px;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 20px rgba(201, 168, 108, 0.3);
+        }
+
+        .completion-text {
+            font-size: 14px;
+            color: rgba(220, 210, 190, 0.7);
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+            line-height: 1.8;
+        }
+
+        .completion-btn {
+            padding: 14px 40px;
+            background: linear-gradient(135deg, rgba(201, 168, 108, 0.2) 0%, rgba(139, 115, 85, 0.3) 100%);
+            border: 1px solid rgba(201, 168, 108, 0.5);
+            border-radius: 30px;
+            color: #c9a86c;
+            font-size: 15px;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .completion-btn:hover {
+            background: linear-gradient(135deg, rgba(201, 168, 108, 0.3) 0%, rgba(139, 115, 85, 0.4) 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(201, 168, 108, 0.2);
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .slide-title { font-size: 28px; letter-spacing: 6px; }
+            .slide-desc { font-size: 14px; }
+            .header-title { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子画布 -->
+    <canvas class="particles-canvas" id="particlesCanvas"></canvas>
+
+    <!-- 顶部导航 -->
+    <div class="header">
+        <div class="nav-btn back-btn" id="backBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6"/>
+            </svg>
+        </div>
+        <div class="header-title">非遗工艺时间轴</div>
+        <div class="nav-btn home-btn" id="homeBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- 幻灯片容器 -->
+    <div class="timeline-container" id="timelineContainer">
+        
+        <!-- Slide 1: 千年缘起 -->
+        <section class="timeline-slide active" data-index="0">
+            <div class="slide-bg" style="background-image: url('images/timeline/1.png');"></div>
+            <div class="slide-overlay"></div>
+            <div class="slide-content">
+                <div class="slide-era">汉代 · 起源</div>
+                <div class="slide-title">千年缘起</div>
+                <div class="slide-desc">
+                    傀儡戏起源于汉代宫廷，距今已有两千余年历史。<br>
+                    最初用于祭祀仪式，后逐渐演变为民间娱乐形式，<br>
+                    成为中国传统艺术的一朵奇葩。
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 2: 南渡生根 -->
+        <section class="timeline-slide" data-index="1">
+            <div class="slide-bg" style="background-image: url('images/timeline/2.png');"></div>
+            <div class="slide-overlay"></div>
+            <div class="slide-content">
+                <div class="slide-era">明清 · 传承</div>
+                <div class="slide-title">南渡生根</div>
+                <div class="slide-desc">
+                    明末清初，公仔戏由闽南地区传入海南文昌，<br>
+                    融合了海南本土文化特色，形成了独具一格的<br>
+                    文昌公仔戏艺术风格，在椰岛大地上扎根发芽。
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: 匠心独运 -->
+        <section class="timeline-slide" data-index="2">
+            <div class="slide-bg" style="background-image: url('images/timeline/3.png');"></div>
+            <div class="slide-overlay"></div>
+            <div class="slide-content">
+                <div class="slide-era">近代 · 工艺</div>
+                <div class="slide-title">匠心独运</div>
+                <div class="slide-desc">
+                    从选料、雕刻、上色到组装，每一道工序<br>
+                    都凝聚着匠人的心血与智慧。手工雕刻的木偶头部<br>
+                    需要经过数十道工序，方能栩栩如生、形神兼备。
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: 非遗荣光 -->
+        <section class="timeline-slide" data-index="3">
+            <div class="slide-bg" style="background-image: url('images/timeline/4.png');"></div>
+            <div class="slide-overlay"></div>
+            <div class="slide-content">
+                <div class="slide-era">2008 · 荣耀</div>
+                <div class="slide-title">非遗荣光</div>
+                <div class="slide-desc">
+                    2008年，文昌公仔戏被列入国家级非物质文化遗产名录，<br>
+                    成为海南文化的重要代表。这一殊荣不仅是对艺术的肯定，<br>
+                    更是对几代传承人坚守与奉献的最高礼赞。
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: 数字新生 -->
+        <section class="timeline-slide" data-index="4">
+            <div class="slide-bg" style="background-image: url('images/timeline/5.png');"></div>
+            <div class="slide-overlay"></div>
+            <div class="slide-content">
+                <div class="slide-era">当代 · 创新</div>
+                <div class="slide-title">数字新生</div>
+                <div class="slide-desc">
+                    在数字时代的浪潮中，文昌公仔戏正以全新的姿态<br>
+                    走进人们的视野。3D建模、H5互动、线上展览……<br>
+                    传统文化与现代科技碰撞出绚丽的火花。
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 点击切换区域 -->
+    <div class="click-area prev" id="prevArea">
+        <div class="nav-hint prev-hint">‹</div>
+    </div>
+    <div class="click-area next" id="nextArea">
+        <div class="nav-hint next-hint">›</div>
+    </div>
+
+    <!-- 底部进度指示器 -->
+    <div class="slide-indicator" id="slideIndicator"></div>
+
+    <!-- 底部提示 -->
+    <div class="slide-hint" id="slideHint">点击屏幕右侧继续</div>
+
+    <!-- 完成页面 -->
+    <div class="completion-page" id="completionPage">
+        <div class="completion-title">探索完成</div>
+        <div class="completion-text">
+            历史的长河奔流不息<br>
+            文化的传承永不止步
+        </div>
+        <button class="completion-btn" onclick="goNext()">进入探索世界</button>
+    </div>
+
+    <script>
+        // ============ 粒子背景 ============
+        (function() {
+            const canvas = document.getElementById('particlesCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            const particleCount = 40;
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            function createParticle() {
+                return {
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 0.5,
+                    speedX: (Math.random() - 0.5) * 0.2,
+                    speedY: (Math.random() - 0.5) * 0.2,
+                    opacity: Math.random() * 0.4 + 0.1,
+                    color: Math.random() > 0.5 ? '201, 168, 108' : '212, 165, 116'
+                };
+            }
+
+            function init() {
+                resize();
+                particles = [];
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(createParticle());
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    if (p.x < 0) p.x = canvas.width;
+                    if (p.x > canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = canvas.height;
+                    if (p.y > canvas.height) p.y = 0;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${p.color}, ${p.opacity})`;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 2, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${p.color}, ${p.opacity * 0.2})`;
+                    ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', resize);
+            init();
+            animate();
+        })();
+
+        // ============ 幻灯片逻辑 ============
+        const slides = document.querySelectorAll('.timeline-slide');
+        const totalSlides = slides.length;
+        let currentIndex = 0;
+        const visitedSlides = new Set([0]);
+
+        // 创建底部指示器
+        const indicatorContainer = document.getElementById('slideIndicator');
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'indicator-dot' + (i === 0 ? ' active' : '');
+            dot.addEventListener('click', () => goToSlide(i));
+            indicatorContainer.appendChild(dot);
+        }
+
+        const dots = document.querySelectorAll('.indicator-dot');
+
+        function updateSlideClasses() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'slide-out-left', 'slide-in-right', 'slide-out-right', 'slide-in-left');
+                
+                if (index === currentIndex) {
+                    slide.classList.add('active');
+                    setTimeout(() => {
+                        slide.querySelector('.slide-bg').classList.add('show');
+                        slide.querySelector('.slide-overlay').classList.add('show');
+                    }, 100);
+                } else {
+                    slide.querySelector('.slide-bg').classList.remove('show');
+                    slide.querySelector('.slide-overlay').classList.remove('show');
+                }
+            });
+
+            dots.forEach((dot, index) => {
+                dot.classList.remove('active', 'visited');
+                if (index === currentIndex) {
+                    dot.classList.add('active');
+                } else if (visitedSlides.has(index)) {
+                    dot.classList.add('visited');
+                }
+            });
+
+            const hint = document.getElementById('slideHint');
+            if (currentIndex === totalSlides - 1) {
+                hint.textContent = '点击完成探索';
+            } else {
+                hint.textContent = '点击屏幕右侧继续';
+            }
+        }
+
+        function goToSlide(index, direction = 'next') {
+            if (index < 0 || index >= totalSlides) return;
+            if (index === currentIndex) return;
+
+            const prevSlide = slides[currentIndex];
+            const nextSlide = slides[index];
+
+            visitedSlides.add(index);
+
+            if (direction === 'next') {
+                prevSlide.classList.add('slide-out-left');
+                nextSlide.classList.add('slide-in-right');
+            } else {
+                prevSlide.classList.add('slide-out-right');
+                nextSlide.classList.add('slide-in-left');
+            }
+
+            currentIndex = index;
+
+            setTimeout(() => {
+                prevSlide.classList.remove('slide-out-left', 'slide-out-right');
+                nextSlide.classList.remove('slide-in-right', 'slide-in-left');
+                updateSlideClasses();
+            }, 600);
+
+            if (visitedSlides.size === totalSlides && currentIndex === totalSlides - 1) {
+                setTimeout(() => {
+                    document.getElementById('completionPage').classList.add('show');
+                }, 4000);
+            }
+        }
+
+        function nextSlide() {
+            if (currentIndex < totalSlides - 1) {
+                goToSlide(currentIndex + 1, 'next');
+            } else if (visitedSlides.size === totalSlides) {
+                document.getElementById('completionPage').classList.add('show');
+            }
+        }
+
+        function prevSlide() {
+            if (currentIndex > 0) {
+                goToSlide(currentIndex - 1, 'prev');
+            }
+        }
+
+        document.getElementById('nextArea').addEventListener('click', nextSlide);
+        document.getElementById('prevArea').addEventListener('click', prevSlide);
+
+        // 触摸滑动
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) nextSlide();
+                else prevSlide();
+            }
+        }
+
+        // 键盘导航
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // 导航按钮
+        document.getElementById('backBtn').addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+
+        document.getElementById('homeBtn').addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+
+        function goNext() {
+            window.location.href = 'world.html';
+        }
+
+        // 初始化
+        updateSlideClasses();
+    </script>
+</body>
+</html>

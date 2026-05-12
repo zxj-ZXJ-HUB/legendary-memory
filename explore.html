@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>文昌公仔戏 - 探索</title>
+    <link rel="stylesheet" href="css/explore.css">
+</head>
+<body>
+    <!-- 深色背景 -->
+    <div class="dark-background"></div>
+
+    <!-- 右上角Home图标 -->
+    <div class="home-icon" id="home-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+    </div>
+
+    <!-- 页面容器 -->
+    <div class="pages-wrapper">
+        <!-- 第一页：历史渊源 -->
+        <section class="page active" data-page="1">
+            <div class="page-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h1>历史渊源</h1>
+                        <div class="decorative-line"></div>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-content">
+                            <p class="fade-in">公仔戏，古称"傀儡戏"，是中国传统艺术的一朵奇葩。</p>
+                            <p class="fade-in delay-1">据史料记载，公仔戏起源于汉代，距今已有两千多年的历史。</p>
+                            <p class="fade-in delay-2">最初用于丧葬仪式，后逐渐演变为民间娱乐形式。</p>
+                            <p class="fade-in delay-3">唐宋时期达到鼎盛，明清时期更是遍布全国各地。</p>
+                        </div>
+                        <button class="detail-btn" data-modal="history">点击查看详情 →</button>
+                    </div>
+                </div>
+            </div>
+            <div class="page-indicator">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+            <div class="swipe-hint">
+                <span>向下滑动继续探索</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+        </section>
+
+        <!-- 第二页：文化价值 -->
+        <section class="page" data-page="2">
+            <div class="page-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h1>文化价值</h1>
+                        <div class="decorative-line"></div>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-content">
+                            <p class="fade-in">公仔戏不仅是一种表演艺术，更是中华文化的活化石。</p>
+                            <p class="fade-in delay-1">它融合了雕刻、绘画、音乐、戏剧等多种艺术形式。</p>
+                            <p class="fade-in delay-2">每一个公仔都是匠人心血的结晶，从选材、雕刻、上色到组装，需要数十道工序。</p>
+                            <p class="fade-in delay-3">体现了中国传统工艺的精湛技艺。</p>
+                        </div>
+                        <button class="detail-btn" data-modal="value">点击查看详情 →</button>
+                    </div>
+                </div>
+            </div>
+            <div class="page-indicator">
+                <span class="dot"></span>
+                <span class="dot active"></span>
+                <span class="dot"></span>
+            </div>
+            <div class="swipe-hint">
+                <span>向下滑动继续探索</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+        </section>
+
+        <!-- 第三页：经典剧目入口 -->
+        <section class="page" data-page="3">
+            <div class="page-content">
+                <div class="card next-page-card">
+                    <div class="card-header">
+                        <h1>经典剧目</h1>
+                        <div class="decorative-line"></div>
+                    </div>
+                    <div class="card-body">
+                        <div class="next-page-content">
+                            <p class="fade-in">文昌公仔戏源远流长，经典剧目丰富多彩。</p>
+                            <p class="fade-in delay-1">从神话传说到历史演义，从爱情悲欢到英雄壮志，每一部剧目都承载着深厚的文化底蕴。</p>
+                            <p class="fade-in delay-2">点击下方按钮，进入经典剧目世界，感受公仔戏的独特魅力。</p>
+                            <a href="dramas.html" class="enter-btn">进入经典剧目 →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-indicator">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot active"></span>
+            </div>
+            <div class="swipe-hint">
+                <span>向下滑动继续探索</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+        </section>
+    </div>
+
+    <!-- 详情弹窗：历史渊源 -->
+    <div class="modal-overlay" id="modal-history">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>历史渊源</h2>
+                <button class="modal-close" data-close>&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>公仔戏，古称"傀儡戏"，是中国传统艺术的一朵奇葩，历史悠久，源远流长。</p>
+                <p>据史料记载，公仔戏起源于汉代，距今已有两千多年的历史。最初用于丧葬仪式，后逐渐演变为民间娱乐形式。</p>
+                <p>唐宋时期，公仔戏达到鼎盛，宫廷民间皆盛行。明清时期更是遍布全国各地，形成了各具特色的地方流派。</p>
+                <p>文昌公仔戏于明末清初由闽南地区传入海南，经过数百年的发展演变，融合了海南本土文化，形成了独具特色的艺术风格。</p>
+                <p>2008年，文昌公仔戏被列入国家级非物质文化遗产名录，成为海南文化的重要代表。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 详情弹窗：文化价值 -->
+    <div class="modal-overlay" id="modal-value">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>文化价值</h2>
+                <button class="modal-close" data-close>&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>公仔戏不仅是一种表演艺术，更是中华文化的活化石，承载着丰富的历史记忆与民族情感。</p>
+                <p>它融合了雕刻、绘画、音乐、戏剧等多种艺术形式，是集大成的综合艺术。每一个公仔都是匠人心血的结晶，从选材、雕刻、上色到组装，需要数十道工序，体现了中国传统工艺的精湛技艺。</p>
+                <p>公仔戏承载着丰富的民间故事和历史传说，是传承中华文化的重要载体。通过生动的木偶表演，将经典故事以独特的艺术形式呈现给观众。</p>
+                <p>作为国家级非物质文化遗产，文昌公仔戏不仅是海南地方文化的瑰宝，更是中华民族优秀传统文化的重要组成部分，具有极高的艺术价值、历史价值和文化价值。</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/explore.js"></script>
+</body>
+</html>

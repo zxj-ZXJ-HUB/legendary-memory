@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>文昌公仔戏 - 经典剧目</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'SimHei', 'Hiragino Sans GB', serif;
+            background: #0d0a08;
+            color: rgba(220, 210, 190, 0.9);
+        }
+
+        /* 深色背景 */
+        .dark-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(180deg, #1e1a14 0%, #14100c 50%, #0d0a08 100%);
+        }
+
+        .dark-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 30%, rgba(201, 168, 108, 0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(201, 168, 108, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* 顶部导航 */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            z-index: 100;
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(30, 26, 20, 0.7);
+            border: 1px solid rgba(201, 168, 108, 0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-btn:hover {
+            background: rgba(201, 168, 108, 0.12);
+            border-color: rgba(201, 168, 108, 0.5);
+        }
+
+        .back-btn svg {
+            width: 20px;
+            height: 20px;
+            color: rgba(201, 168, 108, 0.7);
+        }
+
+        .home-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(30, 26, 20, 0.7);
+            border: 1px solid rgba(201, 168, 108, 0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .home-icon:hover {
+            background: rgba(201, 168, 108, 0.12);
+            border-color: rgba(201, 168, 108, 0.5);
+        }
+
+        .home-icon svg {
+            width: 20px;
+            height: 20px;
+            color: rgba(201, 168, 108, 0.7);
+        }
+
+        /* 页面标题 */
+        .page-title {
+            text-align: center;
+            padding: 72px 20px 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-title h1 {
+            font-size: 24px;
+            color: #c9a86c;
+            font-weight: 500;
+            letter-spacing: 6px;
+        }
+
+        .page-title .decorative-line {
+            width: 50px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(201, 168, 108, 0.6), transparent);
+            margin: 12px auto 0;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            height: calc(100% - 130px);
+            overflow-y: auto;
+            padding: 0 20px 30px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .main-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* 剧目列表 */
+        .drama-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .drama-card {
+            background: linear-gradient(180deg, rgba(45, 38, 28, 0.95) 0%, rgba(30, 26, 20, 0.98) 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(201, 168, 108, 0.15);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            display: flex;
+            padding: 16px;
+            gap: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .drama-card:hover {
+            border-color: rgba(201, 168, 108, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .drama-image {
+            width: 90px;
+            height: 110px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #3d3428 0%, #2a2418 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .drama-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .drama-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .drama-info h3 {
+            font-size: 17px;
+            color: #c9a86c;
+            margin-bottom: 6px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .drama-info p {
+            font-size: 13px;
+            color: rgba(220, 210, 190, 0.65);
+            line-height: 1.7;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .detail-btn {
+            display: inline-block;
+            padding: 7px 18px;
+            background: linear-gradient(135deg, rgba(201, 168, 108, 0.2) 0%, rgba(201, 168, 108, 0.1) 100%);
+            border: 1px solid rgba(201, 168, 108, 0.35);
+            border-radius: 20px;
+            color: #c9a86c;
+            font-size: 12px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            text-decoration: none;
+            text-align: center;
+            align-self: flex-start;
+        }
+
+        .detail-btn:hover {
+            background: linear-gradient(135deg, rgba(201, 168, 108, 0.3) 0%, rgba(201, 168, 108, 0.15) 100%);
+            border-color: rgba(201, 168, 108, 0.55);
+        }
+
+        /* ==================== 弹窗样式 ==================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-container {
+            width: 100%;
+            max-width: 380px;
+            max-height: 80vh;
+            background: linear-gradient(180deg, #2d261c 0%, #1e1a14 100%);
+            border: 1px solid rgba(201, 168, 108, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-overlay.active .modal-container {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 22px 14px;
+            border-bottom: 1px solid rgba(201, 168, 108, 0.12);
+            flex-shrink: 0;
+        }
+
+        .modal-header h2 {
+            color: #c9a86c;
+            font-size: 18px;
+            letter-spacing: 4px;
+            font-weight: 500;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(201, 168, 108, 0.2);
+            color: rgba(201, 168, 108, 0.6);
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            padding-bottom: 2px;
+            font-family: inherit;
+        }
+
+        .modal-close:hover {
+            background: rgba(201, 168, 108, 0.12);
+            color: #c9a86c;
+        }
+
+        .modal-body {
+            padding: 22px;
+            overflow-y: auto;
+            color: rgba(220, 210, 190, 0.82);
+            line-height: 2;
+            font-size: 15px;
+        }
+
+        .modal-body .modal-image {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .modal-body .modal-image img {
+            width: 120px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .modal-body p {
+            margin-bottom: 14px;
+            text-indent: 2em;
+        }
+
+        .modal-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(201, 168, 108, 0.1);
+        }
+
+        .modal-tag {
+            padding: 5px 14px;
+            background: rgba(201, 168, 108, 0.1);
+            border: 1px solid rgba(201, 168, 108, 0.2);
+            border-radius: 14px;
+            color: rgba(201, 168, 108, 0.8);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .drama-image {
+                width: 80px;
+                height: 100px;
+            }
+
+            .drama-info h3 {
+                font-size: 16px;
+            }
+
+            .drama-info p {
+                font-size: 12px;
+            }
+        }
+
+        /* 木偶组装入口 */
+        .craft-entry {
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 10px;
+            background: linear-gradient(180deg, rgba(45, 38, 28, 0.6) 0%, rgba(30, 26, 20, 0.8) 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(201, 168, 108, 0.15);
+        }
+
+        .craft-entry p {
+            font-size: 14px;
+            color: rgba(220, 210, 190, 0.7);
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .craft-btn {
+            display: inline-block;
+            padding: 12px 32px;
+            background: linear-gradient(135deg, rgba(201, 168, 108, 0.25) 0%, rgba(201, 168, 108, 0.12) 100%);
+            border: 1px solid rgba(201, 168, 108, 0.4);
+            border-radius: 24px;
+            color: #c9a86c;
+            font-size: 15px;
+            letter-spacing: 2px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .craft-btn:hover {
+            background: linear-gradient(135deg, rgba(201, 168, 108, 0.35) 0%, rgba(201, 168, 108, 0.18) 100%);
+            border-color: rgba(201, 168, 108, 0.6);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 360px) {
+            .drama-card {
+                padding: 12px;
+                gap: 12px;
+            }
+
+            .drama-image {
+                width: 70px;
+                height: 90px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dark-background"></div>
+
+    <div class="header">
+        <div class="back-btn" id="backBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+        </div>
+        <div class="home-icon" id="homeBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="page-title">
+        <h1>经典剧目</h1>
+        <div class="decorative-line"></div>
+    </div>
+
+    <div class="main-content">
+        <div class="drama-list">
+            <div class="drama-card">
+                <div class="drama-image">
+                    <img src="images/三打白骨精.png" alt="三打白骨精">
+                </div>
+                <div class="drama-info">
+                    <div>
+                        <h3>三打白骨精</h3>
+                        <p>取材于《西游记》，讲述孙悟空三打白骨精的故事。展现了公仔戏高超的武打技巧和精彩的表演艺术。</p>
+                    </div>
+                    <button class="detail-btn" data-modal="drama1">点击查看详情 →</button>
+                </div>
+            </div>
+
+            <div class="drama-card">
+                <div class="drama-image">
+                    <img src="images/白蛇传.png" alt="白蛇传">
+                </div>
+                <div class="drama-info">
+                    <div>
+                        <h3>白蛇传</h3>
+                        <p>讲述白娘子与许仙的爱情故事。公仔戏中白娘子的水袖舞和断桥相会场景，极具艺术感染力。</p>
+                    </div>
+                    <button class="detail-btn" data-modal="drama2">点击查看详情 →</button>
+                </div>
+            </div>
+
+            <div class="drama-card">
+                <div class="drama-image">
+                    <img src="images/三英战吕布.png" alt="三英战吕布">
+                </div>
+                <div class="drama-info">
+                    <div>
+                        <h3>三英战吕布</h3>
+                        <p>取材于《三国演义》，展现刘关张三英战吕布的精彩场面。公仔戏中的武打动作设计精妙，气势磅礴。</p>
+                    </div>
+                    <button class="detail-btn" data-modal="drama3">点击查看详情 →</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="craft-entry">
+            <p>想要亲手组装一个属于自己的木偶吗？</p>
+            <a href="craft.html" class="craft-btn">进入木偶组装界面 →</a>
+        </div>
+    </div>
+
+    <!-- 弹窗：三打白骨精 -->
+    <div class="modal-overlay" id="modal-drama1">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>三打白骨精</h2>
+                <button class="modal-close" data-close>&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-image"><img src="images/三打白骨精.png" alt="三打白骨精"></div>
+                <p>《三打白骨精》是文昌公仔戏的经典剧目之一，取材于中国古典名著《西游记》。该剧讲述了唐僧师徒西天取经途中，孙悟空三次识破白骨精幻化人形、保护师父的故事。</p>
+                <p>在公仔戏的表演中，孙悟空的木偶造型头戴凤翅紫金冠，身穿锁子黄金甲，手持如意金箍棒，动作敏捷矫健。白骨精则通过精巧的机关变换三次化身，每一次变身都需要艺人精湛的操杆技艺来完成。</p>
+                <p>该剧充分展现了文昌公仔戏高超的武打技巧和精彩的表演艺术，是公仔戏舞台上一部不可多得的经典之作。</p>
+                <div class="modal-tags">
+                    <span class="modal-tag">西游记</span>
+                    <span class="modal-tag">武打技巧</span>
+                    <span class="modal-tag">经典传承</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗：白蛇传 -->
+    <div class="modal-overlay" id="modal-drama2">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>白蛇传</h2>
+                <button class="modal-close" data-close>&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-image"><img src="images/白蛇传.png" alt="白蛇传"></div>
+                <p>《白蛇传》是中国四大民间爱情传说之一，讲述了白娘子（白素贞）与许仙之间跨越人妖界限的爱情故事。这一经典题材在文昌公仔戏中有着独特的艺术呈现。</p>
+                <p>公仔戏中的白素贞造型典雅秀丽，水袖飘逸，在"断桥相会""水漫金山"等经典场景中，通过细腻的操作展现人物的哀怨与深情。许仙的文弱书生形象与白素贞的柔美身姿形成鲜明对比。</p>
+                <p>该剧目将传统爱情故事与海南地方文化特色相融合，是文昌公仔戏旦角表演的代表作品，深受观众喜爱。</p>
+                <div class="modal-tags">
+                    <span class="modal-tag">爱情传奇</span>
+                    <span class="modal-tag">旦角精品</span>
+                    <span class="modal-tag">水袖舞</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗：三英战吕布 -->
+    <div class="modal-overlay" id="modal-drama3">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>三英战吕布</h2>
+                <button class="modal-close" data-close>&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-image"><img src="images/三英战吕布.png" alt="三英战吕布"></div>
+                <p>《三英战吕布》取材于《三国演义》第五回"发矫诏诸镇应曹公，破关兵三英战吕布"。讲述了虎牢关前，刘备、关羽、张飞三人合力大战吕布的精彩故事。</p>
+                <p>在文昌公仔戏中，这一剧目充分展现了武戏的精彩之处。四位武将的木偶造型各具特色：吕布头戴雉鸡翎，身披连环铠，手持方天画戟；刘关张三人各有鲜明的服饰与兵器特点。</p>
+                <p>整场戏武打动作设计精妙，气势磅礴，四个人物在舞台上的交锋配合需要多位艺人默契协作，是展现文昌公仔戏武打技艺的巅峰之作。</p>
+                <div class="modal-tags">
+                    <span class="modal-tag">三国演义</span>
+                    <span class="modal-tag">武戏巅峰</span>
+                    <span class="modal-tag">群戏代表</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const backBtn = document.getElementById('backBtn');
+            const homeBtn = document.getElementById('homeBtn');
+            const detailBtns = document.querySelectorAll('.detail-btn');
+            const modalOverlays = document.querySelectorAll('.modal-overlay');
+            const modalCloses = document.querySelectorAll('[data-close]');
+
+            backBtn.addEventListener('click', () => {
+                window.location.href = 'explore.html';
+            });
+
+            homeBtn.addEventListener('click', () => {
+                window.location.href = 'index.html';
+            });
+
+            function openModal(modalId) {
+                const modal = document.getElementById('modal-' + modalId);
+                if (modal) {
+                    modal.classList.add('active');
+                }
+            }
+
+            function closeAllModals() {
+                modalOverlays.forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+
+            detailBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const modalId = btn.dataset.modal;
+                    openModal(modalId);
+                });
+            });
+
+            modalCloses.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    closeAllModals();
+                });
+            });
+
+            modalOverlays.forEach(overlay => {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        closeAllModals();
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeAllModals();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

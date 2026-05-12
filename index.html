@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>文昌公仔戏</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- 预加载关键资源 -->
+    <link rel="preload" href="images/艺术字.png" as="image">
+    <link rel="preload" href="images/文昌公仔戏.png" as="image">
+    <link rel="preload" href="videos/page1.mp4" as="video">
+</head>
+<body>
+    <!-- 加载动画遮罩 -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <img src="images/文昌公仔戏.png" alt="文昌公仔戏" class="logo-image" id="logo-image">
+                <div class="logo-glow"></div>
+            </div>
+            <div class="loading-text">文昌公仔戏</div>
+            <div class="loading-progress-container">
+                <div class="loading-progress-bar">
+                    <div class="loading-progress-fill" id="loading-progress-fill"></div>
+                </div>
+                <div class="loading-percentage" id="loading-percentage">0%</div>
+            </div>
+            <div class="loading-tip">正在加载精彩内容...</div>
+        </div>
+    </div>
+
+    <!-- 使用两个视频元素实现无缝循环 -->
+    <video autoplay muted playsinline id="bg-video-1" class="bg-video" preload="auto">
+        <source src="videos/page1.mp4" type="video/mp4">
+        您的浏览器不支持HTML5视频。
+    </video>
+    <video autoplay muted playsinline id="bg-video-2" class="bg-video" style="opacity: 0;" preload="auto">
+        <source src="videos/page1.mp4" type="video/mp4">
+        您的浏览器不支持HTML5视频。
+    </video>
+
+    <!-- 艺术字标题 -->
+    <div class="title-container">
+        <img src="images/艺术字.png" alt="海南文昌木偶戏" class="title-image">
+    </div>
+
+    <!-- 简化的按钮结构 -->
+    <button id="start-explore">开始探索</button>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
